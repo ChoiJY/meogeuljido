@@ -1,0 +1,227 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>어디갈까 · 나의 맛집 지도</title>
+<!-- @@license -->
+<style>@@css</style>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;color:#20221f;letter-spacing:-.035em;--a:#ed5028;--gray:#f4f5f3;overflow:hidden}button,input,select{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:none;padding:0}button,a{cursor:pointer;touch-action:manipulation}button,a,.flex{display:flex;align-items:center;gap:8px}button{justify-content:center;min-height:42px;border-radius:13px}button:hover{background:#00000006}svg{flex:none}input,select{width:100%;min-width:0;font-size:16px}input:focus{outline:none}label:focus-within{box-shadow:0 0 0 2px #f29a80}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-.08em}h2{font-size:21px;letter-spacing:-.05em}small,p{font-size:13px;color:#727773;line-height:1.6}a{color:inherit;text-decoration:none}main{height:100vh;height:100dvh;display:flex;position:relative}.side{width:384px;display:flex;flex-direction:column;background:white;z-index:3;box-shadow:2px 0 16px #18251910}.top{padding:22px 22px 14px}.logo{background:var(--a);color:white;border-radius:12px;width:37px;height:37px;display:grid;place-items:center}.push{margin-left:auto}.dark,.dark:hover{background:#20231f;color:white;padding:0 16px;font-weight:600}.icon{width:42px;flex:none}.search,label,select{display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--gray);height:48px;border-radius:15px;margin-top:20px;color:#686d68}.search input,label input,select{color:#20221f}.sheet{display:flex;flex:1;min-height:0;flex-direction:column}.bar{padding:5px 22px 12px;gap:6px}.bar button:first-child{font-size:20px;font-weight:700;letter-spacing:-.055em;min-width:0}.bar span,.row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.count{color:#858983;font-size:14px}.rows{overflow:auto;padding:0 22px 18px;scrollbar-width:thin}.line{border-top:1px solid #eeefec;gap:0}.row{flex:1;min-width:0;justify-content:flex-start;text-align:left;gap:14px;padding:16px 0}.num,.dot{width:28px;height:28px;border-radius:50%;background:#252824;color:white;font-size:13px;font-weight:650;display:grid;place-items:center;flex:none}.num{background:var(--gray);color:#565a56}.row b{font-size:17px;display:block;margin-bottom:3px}.row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row>span:last-child{min-width:0}.active .num,.hot .dot{background:var(--a);color:white}.active b,.saved{color:var(--a)}.saved svg{fill:currentColor}.line>.icon{color:#979b96}.line>.saved{color:var(--a)}.view{position:relative;flex:1;min-width:0}#map{height:100%;z-index:0;background:#edece6}.leaflet-tile-pane{filter:saturate(.52) brightness(1.035)}.leaflet-control-attribution{font-size:10px!important}.dot{border:2px solid white;box-shadow:0 2px 6px #16261b45;width:32px;height:32px}.pinname{position:absolute;top:35px;left:50%;transform:translateX(-50%);background:white;border-radius:8px;box-shadow:0 1px 6px #24241b23;padding:4px 9px;white-space:nowrap;font:bold 13px sans-serif}.ctl{position:absolute;bottom:32px;right:18px;display:grid;gap:8px}.ctl button,.float{background:white;box-shadow:0 2px 12px #19261a20}.float{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:18px;white-space:nowrap}.float b{font-size:16px}.float small{display:block}.mobile,[hidden]{display:none!important}dialog{padding:22px;border:0;border-radius:24px;width:min(92%,380px);color:inherit;box-shadow:0 10px 60px #0002}dialog::backdrop{background:#11181155}dialog p{margin:10px 0}dialog label,select{margin:10px 0}dialog button.wide,dialog a{width:100%;margin-top:10px;padding:10px 12px;background:var(--gray);justify-content:center;border-radius:13px}dialog button.dark{background:#20231f}dialog .option{width:100%;justify-content:flex-start;text-align:left;padding:8px;overflow-wrap:anywhere}.warn{color:#c6371a}#note{position:absolute;z-index:7;top:14px;left:50%;transform:translateX(-50%);background:#222;color:white;max-width:90%;width:max-content;padding:12px 18px;border-radius:15px}.empty{padding:28px 0;text-align:center}.empty button{margin:14px auto}.pick .side,.pick .float{display:none}.pick #map{cursor:crosshair}.hint{position:absolute;top:20px;left:50%;transform:translateX(-50%);background:white;padding:6px 12px;border-radius:14px;white-space:nowrap;box-shadow:0 2px 15px #0002}
+@media(max-width:740px){
+.side{display:contents}.view{height:calc(100% - 228px)}.top{position:absolute;z-index:2;top:14px;left:14px;right:14px;padding:0;background:white;border-radius:18px;box-shadow:0 2px 15px #131c181c;display:flex;align-items:center;height:56px;gap:8px;padding:0 8px 0 12px}.top .flex{display:contents}.top h1,.top .dark span,.float,.zoom{display:none}.top .dark{order:3;padding:0;width:40px;min-height:40px;flex:none}.search{margin:0;padding:0 4px;flex:1;background:white;min-width:0}.search svg{display:none}.logo{width:32px;height:32px}.sheet{position:absolute;z-index:3;bottom:0;width:100%;background:white;border-radius:24px 24px 0 0;box-shadow:0 -3px 15px #1112;height:228px}.up .sheet{height:calc(100% - 84px)}.mobile{display:flex!important}.grip{min-height:24px;touch-action:none}.grip:after{content:"";width:40px;height:4px;border-radius:4px;background:#dedfdd}.bar{padding:0 16px 8px}.bar button:first-child{font-size:18px}.rows{padding:0 18px 15px}.row{padding:12px 0}.toggle{background:var(--gray);padding:0 11px;font-size:13px;white-space:nowrap;min-height:36px}.ctl{right:12px;bottom:22px}.pick .view{height:100%}.pick .side{display:none}.leaflet-control-attribution{font-size:9px!important}}
+@@extra
+#start{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#fff;overflow:auto;padding:24px 18px}
+#start .center{width:min(100%,570px);margin-bottom:clamp(15px,12vh,140px);text-align:center}
+#start h1{font-size:clamp(27px,4vw,35px);letter-spacing:-.065em;line-height:1.3;font-weight:700;margin:0 0 24px}
+#start h1 span{color:#fe682e}
+#ask{display:flex;align-items:center;padding:8px 9px 8px 21px;border-radius:30px;box-shadow:0 3px 14px #2413000a;border:1px solid #e1e3e5;gap:10px}
+#ask:focus-within{border-color:#b6b8bb}
+#ask input{height:40px;font-size:16px;letter-spacing:-.035em}
+#ask input::placeholder{color:#92969c}
+#ask button{border-radius:50%;width:40px;min-height:40px;flex:none;background:#ff6628;color:white}
+#ask button:disabled{background:#f0f1f2;color:#909499;cursor:default}
+#start nav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:15px}
+#start nav button{font-size:14px;color:#5d6066;padding:0 10px;gap:6px}
+#start nav svg{width:17px;height:17px}
+#start nav i{height:12px;border-left:1px solid #e4e5e7}
+#msg{margin:15px auto 0;font-size:14px;color:#646870}
+#backHome{border-radius:50%;min-height:36px;width:36px;flex:none}
+.top h1{font-size:19px;letter-spacing:-.055em}
+#sample{font-size:13px;margin:0 auto;color:#747982;text-decoration:underline;text-underline-offset:4px}
+#start #sample{margin-top:5px}
+#resultTitle{font-size:13px;font-weight:600;color:#ea5c20}
+@media(max-width:740px){.top .search svg{display:none}.top{padding-left:6px;gap:2px}.top .search{padding-left:0}#backHome{order:0}.top .search input{font-size:15px}.bar{gap:4px}#ask{padding-left:17px}#ask input{font-size:16px}}
+
+</style>
+<section id="start"><div class="center">
+<h1>오늘 어디 갈까<span>?</span></h1>
+<div id="ask" role="search"><input aria-label="저장한 맛집에서 검색" placeholder="명동 국수, 성수 카페" enterkeyhint="search" autocomplete="off" maxlength="120"><button disabled aria-label="추천 받기" data-i="ArrowUp"></button></div>
+<p role="status" id="msg" hidden></p>
+<nav><button id="browse"><span data-i="Map"></span>내 지도</button><i></i><button id="homeAdd"><span data-i="Plus"></span>장소 추가</button></nav><button id="sample" hidden></button>
+</div></section>
+<main inert><aside class="side"><div class="top"><div class="flex"><button id="backHome" aria-label="처음으로" data-i="ChevronLeft"></button><h1>어디갈까</h1><button class="dark push" id="add" aria-label="장소 추가"><i data-i="Plus"></i><span>장소 추가</span></button></div><label class="search"><i data-i="Search"></i><input type="search" id="query" placeholder="동네, 메뉴, 맛집 검색" aria-label="목록 검색"></label></div>
+<div class="sheet"><button class="mobile grip" aria-label="목록 열고 닫기"></button><div class="flex bar"><button id="folders"><span></span><i data-i="ChevronDown"></i></button><b class="count"></b><button class="push icon" id="share" aria-label="공유" data-i="Share2"></button><button class="mobile toggle"></button></div><div class="rows"></div></div></aside>
+<section class="view"><div id="map"></div><div class="ctl"><button class="icon zoom" id="plus" aria-label="확대" data-i="Plus"></button><button class="icon zoom" id="minus" aria-label="축소" data-i="Minus"></button><button class="icon" id="fit" aria-label="전체 장소 보기" data-i="Map"></button><button class="icon" id="gps" aria-label="현재 위치" data-i="LocateFixed"></button></div><button class="float"></button><div class="hint flex" hidden>저장할 위치를 지도에서 눌러주세요<button id="cancel" aria-label="취소" data-i="X"></button></div></section>
+<div id="note" role="status" hidden></div></main><dialog></dialog>
+<script>@@js
+</script>
+<script id="data" type="application/json">{"title":"서울 노포 산책","items":@@seed}</script>
+<script>
+const icons=@@icons, $=s=>document.querySelector(s), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+function ic(n){return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[n]+'</svg>'}
+const template=document.documentElement.outerHTML
+document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=ic(e.dataset.i))
+const base=JSON.parse($('#data').textContent),dlg=$('dialog'),q=$('#query'),main=$('main'),rows=$('.rows'),key='hanip.v1.'+location.pathname
+let globalSearch=false;let db={lists:[{title:'내 맛집',items:[]}],tab:0},sel,visible=[],picking=false,timer
+try{db=JSON.parse(localStorage.getItem(key))||db}catch{}
+function notice(s){clearTimeout(timer);$('#note').textContent=s;$('#note').hidden=false;timer=setTimeout(()=>$('#note').hidden=true,3000)}
+function persist(){try{localStorage.setItem(key,JSON.stringify(db))}catch{notice('저장 공간을 사용할 수 없어요. 목록을 파일로 보관하세요.')}}
+const all=()=>[base,...db.lists],list=()=>sourceList(),same=(a,b)=>a.x===b.x&&a.y===b.y&&a.n===b.n
+const map=L.map('map',{zoomControl:false,zoomSnap:.25,attributionControl:false}).setView([37.567,126.986],14)
+L.control.attribution({prefix:false}).addTo(map)
+;@@decoder
+@@map
+const group=L.layerGroup().addTo(map),mobile=()=>innerWidth<=740
+function fit(){map.invalidateSize();if(visible.length)map.fitBounds(visible.map(p=>[p.x,p.y]),{paddingTopLeft:[mobile()?51:76,mobile()?115:82],paddingBottomRight:[mobile()?49:82,mobile()?65:77],maxZoom:16,animate:false})}
+function expand(up){main.classList.toggle('up',up);$('.toggle').innerHTML=ic(up?'Map':'List')+(up?'지도':'목록')}
+expand(false)
+$('.toggle').onclick=()=>expand(!main.classList.contains('up'))
+let y0,drag=false
+const grip=$('.grip')
+grip.onpointerdown=e=>{y0=e.clientY;drag=false;grip.setPointerCapture(e.pointerId)}
+grip.onpointerup=e=>{if(Math.abs(e.clientY-y0)>15){drag=true;expand(e.clientY<y0)}}
+grip.onclick=()=>{if(!drag)$('.toggle').click()}
+function spread(){
+ const boxes=[]
+ const markers=group.getLayers().sort((a,b)=>b.options.zIndexOffset-a.options.zIndexOffset||b.getLatLng().lat-a.getLatLng().lat)
+ for(const marker of markers){
+ const el=marker.getElement()
+ if(!el)continue
+ const pt=map.latLngToContainerPoint(marker.getLatLng()),w=el.querySelector('.place').offsetWidth/2+3
+ const check=y=>boxes.some(([a,b,v])=>Math.abs(pt.x-a)<w+v&&Math.abs(y-b)<41)
+ const down=check(pt.y-19)&&!check(pt.y+21)
+ const crowded=check(pt.y-19)&&!down
+ el.classList.toggle('below',down)
+ el.setAttribute('aria-label',marker.options.title)
+ el.classList.toggle('compact',crowded)
+ if(!crowded)boxes.push([pt.x,pt.y+(down?21:-19),w])
+ }
+ queueNames()
+}
+map.on('zoomend',spread)
+function render(refit=false){
+ visible=rank(list().items,q.value)
+ if(!visible.includes(sel))sel=null
+ $('#folders span').textContent=list().title;$('.count').textContent=visible.length
+ group.clearLayers()
+ rows.innerHTML=visible.map((p,i)=>{
+ const hot=p===sel,has=db.lists.some(f=>f.items.some(a=>same(a,p)))
+ L.marker([p.x,p.y],{title:p.n,alt:p.n,zIndexOffset:hot?2000:0,icon:L.divIcon({className:hot?'hot':'normal',iconSize:[32,32],html:'<span class="place">'+ic(/면|국수|탕|만두/.test(p.t)?'Soup':'Utensils')+'<b>'+esc(p.n)+'</b></span><span class="tiny"></span>'})}).addTo(group).on('click',()=>choose(p))
+ return '<div class="line flex '+(hot?'active':'')+'"><button class="row" data-row="'+i+'"><span class="num">'+(i+1)+'</span><span><b>'+esc(p.n)+'</b><small>'+esc([p.l,p.t].filter(Boolean).join(' · ')||'지도에 저장한 장소')+'</small></span></button>'+(hot?'<a class="route" href="https://map.kakao.com/link/to/'+encodeURIComponent(p.n)+','+p.x+','+p.y+'" rel="noopener" target="_blank">길찾기</a>':'')+'<button class="icon '+(has?'saved':'')+'" data-save="'+i+'" aria-label="'+esc(p.n)+' 저장 목록 관리">'+ic('Bookmark')+'</button></div>'
+ }).join('')||'<div class="empty"><p>'+(q.value?'이 목록에서 찾지 못했어요.':'첫 맛집을 지도에 담아보세요.')+'</p><button class="dark" id="more">장소 찾기</button></div>'
+ if($('#more'))$('#more').onclick=add
+ $('.float').hidden=!sel
+ if(sel)$('.float').innerHTML='<b>'+esc(sel.n)+'</b><small>상세 보기</small>'+ic('ArrowUpRight')
+ if(refit)fit();spread()
+}
+function choose(p){if(sel===p&&!main.classList.contains('up'))return detail(p);sel=p;expand(false);render();rows.scrollTop=$('.active').offsetTop-rows.offsetTop;map.panTo([p.x,p.y])}
+rows.onclick=e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.row)choose(visible[b.dataset.row]);if(b.dataset.save)saveTo(visible[b.dataset.save])}
+$('.float').onclick=()=>detail(sel)
+function go(i){openMap();globalSearch=false;db.tab=i;persist();q.value='';sel=null;dlg.close();expand(false);rows.scrollTop=0;render(true)}
+q.oninput=()=>{sel=globalSearch&&q.value.trim()?rank(savedItems(),q.value)[0]:null;rows.scrollTop=0;render(true)}
+function modal(title,html){dlg.innerHTML='<div class="flex"><h2>'+esc(title)+'</h2><button class="icon push" id="close" aria-label="닫기">'+ic('X')+'</button></div>'+html;$('#close').onclick=()=>dlg.close();if(!dlg.open)dlg.showModal()}
+function detail(p){modal(p.n,'<p>'+esc([p.l,p.t].filter(Boolean).join(' · '))+'</p><a target="_blank" rel="noopener" href="https://map.kakao.com/link/to/'+encodeURIComponent(p.n)+','+p.x+','+p.y+'">카카오맵 길찾기 '+ic('ArrowUpRight')+'</a><button class="wide" id="save">저장 목록 관리</button>'+(db.tab&&!globalSearch?'<button class="wide" id="edit">이름과 메모 수정</button>':''));$('#save').onclick=()=>saveTo(p);if($('#edit'))$('#edit').onclick=()=>editor(p,true)}
+$('#folders').onclick=()=>{modal('맛집 목록','<button class="option" id="every">'+ic('Map')+'저장한 곳 전체</button>'+all().map((l,i)=>'<button class="option" data-f="'+i+'">'+(i===db.tab?ic('Check'):ic(i?'Bookmark':'Map'))+esc(l.title)+'<small class="push">'+l.items.length+'곳</small></button>').join('')+'<button class="wide" id="new">새 목록 만들기</button>');$('#every').onclick=()=>{dlg.close();searchSaved('')};dlg.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>go(+b.dataset.f));$('#new').onclick=()=>newList()}
+function newList(p){modal('새 목록','<form><label><input required maxlength="30" placeholder="예) 퇴근 후 한 잔" autofocus></label><button class="wide dark">만들기</button></form>');$('form').onsubmit=e=>{e.preventDefault();let title=$('form input').value.trim();if(!title||all().some(f=>f.title===title))return $('form input').setCustomValidity('다른 이름을 입력해 주세요.'),$('form input').reportValidity();db.lists.push({title,items:p?[{...p}]:[]});go(db.lists.length)};$('form input').oninput=e=>e.target.setCustomValidity('')}
+function saveTo(p){modal(p.n,db.lists.map((f,i)=>'<button class="option" data-s="'+i+'">'+ic('Bookmark')+esc(f.title)+'<span class="push">'+(f.items.some(a=>same(a,p))?'저장 해제':'저장')+'</span></button>').join('')+'<button class="wide" id="new">새 목록에 저장</button>');$('#new').onclick=()=>newList(p);dlg.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{let f=db.lists[b.dataset.s],j=f.items.findIndex(a=>same(a,p));if(j>=0){if(!confirm('이 목록에서 삭제할까요?'))return;f.items.splice(j,1)}else f.items.push({...p});persist();dlg.close();render();notice(f.title+(j<0?'에 저장했어요':'에서 삭제했어요'))})}
+let draft='',lastSearch=0
+function add(){
+ modal('장소 추가','<form class="flex"><label style="flex:1;min-width:0"><input required maxlength="90" placeholder="동네와 상호 또는 주소" autofocus></label><button class="dark">검색</button></form><div id="hits"></div><button class="wide" id="pick">'+ic('MapPin')+'지도에서 직접 선택</button><p>검색어는 OpenStreetMap 검색 서비스로 전송돼요.</p>')
+ $('form input').value=q.value
+ $('#pick').onclick=()=>{openMap();draft=$('form input').value;dlg.close();picking=true;main.classList.add('pick');$('.hint').hidden=false;group.clearLayers();map.invalidateSize()}
+ $('form').onsubmit=async e=>{
+ e.preventDefault();let term=$('form input').value.trim(),box=$('#hits'),btn=$('form button')
+ if(!term||Date.now()-lastSearch<1100)return
+ const found=all().flatMap(f=>f.items).filter((p,i,a)=>a.findIndex(r=>same(p,r))===i&&term.split(/\s+/).every(t=>[base.items.includes(p)?'서울':'',p.n,p.l,p.t].join(' ').includes(t)))
+ if(found.length&&found.some(p=>term.includes(p.n))){box.replaceChildren();found.forEach(p=>{const b=document.createElement('button');b.className='option';b.textContent=p.n+' · '+p.l;b.onclick=()=>editor({...p});box.append(b)});return}
+ lastSearch=Date.now();btn.disabled=true;box.innerHTML='<p>장소를 찾고 있어요…</p>'
+ try{const res=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=ko&q='+encodeURIComponent(term),{signal:AbortSignal.timeout(8000)})
+ const a=await res.json();box.replaceChildren()
+ if(!a.length)box.innerHTML='<p>검색 결과가 없어요. 주소로 검색하거나 지도에서 위치를 선택하세요.</p>'
+ a.forEach(r=>{const b=document.createElement('button');b.className='option';b.textContent=r.display_name;b.onclick=()=>editor({n:r.name||term,l:r.display_name.slice(0,70),t:'',x:+r.lat,y:+r.lon});box.append(b)})
+ }catch{box.innerHTML='<p>검색에 연결할 수 없어요. 지도에서 직접 위치를 선택할 수 있어요.</p>'}finally{btn.disabled=false}
+ }
+}
+function editor(p,editing=false){
+ modal(editing?'장소 수정':'맛집 저장','<form><label><input maxlength="60" required placeholder="가게 이름" aria-label="이름" value="'+esc(p.n)+'"></label><label><input maxlength="100" placeholder="동네 또는 주소" aria-label="주소" value="'+esc(p.l)+'"></label><label><input maxlength="160" placeholder="메뉴, 나만의 메모" aria-label="메모" value="'+esc(p.t)+'"></label>'+(editing?'':'<select aria-label="저장할 목록">'+db.lists.map((l,i)=>'<option value="'+(i+1)+'" '+(db.tab===i+1?'selected':'')+'>'+esc(l.title)+'</option>').join('')+'</select>')+'<button class="wide dark">저장하기</button></form>')
+ $('form').onsubmit=e=>{e.preventDefault();let [n,l,t]=[...dlg.querySelectorAll('input')].map(el=>el.value.trim());if(!n)return;let i=editing?db.tab:+$('select').value,item={...p,n,l,t},items=all()[i].items
+ if(items.some(a=>same(a,item)&&a!==p)){alert('이 목록에 이미 저장된 장소예요.');return}
+ if(editing)items[items.indexOf(p)]=item;else items.unshift(item)
+ go(i);sel=item;render();rows.scrollTop=$('.active').offsetTop-rows.offsetTop}
+}
+function cancel(){picking=false;main.classList.remove('pick');$('.hint').hidden=true;map.invalidateSize();render()}
+$('#cancel').onclick=cancel
+map.on('click',e=>{if(picking){cancel();editor({n:draft,l:'',t:'',x:e.latlng.lat,y:e.latlng.lng})}})
+$('#add').onclick=add
+$('#plus').onclick=()=>map.zoomIn();$('#minus').onclick=()=>map.zoomOut();$('#fit').onclick=fit
+let me
+$('#gps').onclick=()=>map.locate({setView:true,maxZoom:16,timeout:9000})
+map.on('locationfound',e=>{if(me)me.remove();me=L.circleMarker(e.latlng,{radius:8,color:'white',fillColor:'#3575fc',fillOpacity:1,interactive:false}).addTo(map)}).on('locationerror',()=>notice('위치 권한을 확인해주세요.'))
+$('#share').onclick=()=>{
+ if(!visible.length)return notice('먼저 장소를 추가해 주세요.')
+ const title=list().title,items=visible.slice()
+ modal('목록 공유','<p>'+esc(title)+' · '+items.length+'곳<br>현재 표시된 장소와 메모가 포함돼요. 공유 후 변경 사항은 동기화되지 않아요.</p><button class="wide dark" id="copy">'+ic('Copy')+' 카카오맵 링크 목록 복사</button><button class="wide" id="file">'+ic('Download')+' 지도 파일 저장</button>')
+ $('#copy').onclick=async()=>{let s=[title,...items.map(p=>[p.n,p.l,p.t].filter(Boolean).join(' · ')+'\nhttps://map.kakao.com/link/map/'+encodeURIComponent(p.n)+','+p.x+','+p.y)].join('\n\n');try{await navigator.clipboard.writeText(s);dlg.close();notice('목록을 복사했어요')}catch{let ta=document.createElement('textarea');ta.value=s;ta.style.width='100%';dlg.append(ta);ta.select()}}
+ $('#file').onclick=()=>{
+ const doc=new DOMParser().parseFromString(template,'text/html')
+ doc.querySelector('#data').textContent=JSON.stringify({title,items,shared:true}).replaceAll('<','\\u003c')
+ const url=URL.createObjectURL(new Blob(['<!doctype html>'+doc.documentElement.outerHTML],{type:'text/html;charset=utf-8'})),a=document.createElement('a')
+ a.href=url;a.download=title+'-어디갈까.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);dlg.close()
+ }
+}
+const savedItems=()=>db.lists.flatMap(f=>f.items)
+const sourceList=()=>globalSearch?{title:q.value.trim()?'내 장소 추천':'저장한 곳',items:savedItems()}:all()[db.tab]
+function tokens(text){
+ return text.toLowerCase().replace(/[?!.,~]/g,' ').replace(/(추천해\s*줘|찾아\s*줘|추천해|먹고\s*싶어|먹을\s*만한|맛있는|잘하는|저장해\s*놓은|저장한|어디야|알려\s*줘)/g,' ').split(/\s+/).filter(w=>w&&!['맛집','추천','내','중에','중','가게','집','근처','주변','좀','뭐','먹을','곳','오늘','갈만한','먹자'].includes(w)).map(w=>w.replace(/(.+?)(에서|근처|주변|맛집|으로)$/,'$1'))
+}
+const genres=[
+ ['면요리 면 국수','냉면 국수 우동 라멘 라면 소바 쌀국수 메밀면 파스타'],
+ ['한식','한식 불고기 제육 냉면 칼국수 곰탕 설렁탕 국밥 만두 찌개 비빔밥 한정식 백반 삼겹살'],
+ ['일식','일식 초밥 스시 라멘 돈카츠 돈까스 우동 소바 오마카세 이자카야'],
+ ['중식 중국집','중식 중국집 짜장 자장 짬뽕 탕수육 마라 딤섬'],
+ ['양식','양식 이탈리안 피자 파스타 스테이크 리조또 프렌치'],
+ ['고기 고깃집 고기집','고기 삼겹살 갈비 목살 소고기 한우 돼지구이'],
+ ['카페 커피','카페 커피 에스프레소 라떼 핸드드립 로스터리'],
+ ['스시 초밥','스시 초밥'],['라멘 라면','라멘 라면'],['돈까스 돈가스 돈카츠','돈까스 돈가스 돈카츠'],
+ ['국물 탕','설렁탕 곰탕 국밥 찌개 해장국'],['디저트','케이크 디저트 베이커리 빵집 푸딩']
+]
+function rank(items,text){
+ const words=tokens(text),results=new Map()
+ for(const p of items){
+ const folder=db.lists.find(l=>l.items.includes(p))?.title||''
+ const city=p.city||''
+ const area=(city+' '+p.l).toLowerCase(),menu=(p.t+' '+p.n).toLowerCase()
+ let score=0,ok=true
+ for(const term of words){
+ const alternatives=genres.filter(([names])=>names.split(' ').includes(term)).flatMap(([,match])=>match.split(' '))
+ const loc=term.replace(/(.{2,})(동|역)$/,'$1')
+ const value=area.includes(term)?10:menu.includes(term)?9:area.includes(loc)?7:alternatives.some(a=>menu.includes(a))?5:folder.toLowerCase().includes(term)?3:0
+ if(!value){ok=false;break}
+ score+=value
+ }
+ if(!ok)continue
+ const id=JSON.stringify([p.n,p.x,p.y]),prev=results.get(id)
+ if(!prev||prev.score<score)results.set(id,{p,score})
+ }
+ return [...results.values()].sort((a,b)=>b.score-a.score).map(r=>r.p)
+}
+const home=$('#start'),ask=$('#ask input'),send=$('#ask button')
+function showHome(){
+ home.hidden=false;main.inert=true;ask.value='';send.disabled=true
+ $('#msg').hidden=true;$('#sample').hidden=false
+ $('#sample').textContent=base.shared?base.title+' 지도 열기':'예시 지도 미리보기'
+}
+function openMap(){home.hidden=true;main.inert=false;map.invalidateSize();requestAnimationFrame(nearby)}
+function searchSaved(text){
+ globalSearch=true;openMap();q.value=text;sel=rank(savedItems(),text)[0]||null
+ if(!text)sel=null
+ expand(false);rows.scrollTop=0;render(true)
+}
+function submitSearch(){
+ const text=ask.value.trim()
+ if(!text)return
+ if(!rank(savedItems(),text).length){
+ $('#msg').hidden=false;$('#msg').textContent=savedItems().length?'저장한 곳에 일치하는 맛집이 없어요. 동네나 메뉴만 입력해 보세요.':'아직 저장한 곳이 없어요. 먼저 맛집을 추가해 주세요.'
+ $('#sample').hidden=!!savedItems().length&&!base.shared
+ return
+ }
+ searchSaved(text)
+}
+ask.oninput=()=>{send.disabled=!ask.value.trim();$('#msg').hidden=true;$('#sample').hidden=!base.shared}
+ask.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submitSearch()}}
+send.onclick=submitSearch
+$('#sample').onclick=()=>{openMap();go(0)}
+$('#browse').onclick=()=>{if(savedItems().length)searchSaved('');else{openMap();go(1)}}
+$('#homeAdd').onclick=()=>{q.value='';add()}
+$('#backHome').onclick=showHome
+showHome()
+if(location.hash==="#preview"||base.shared){openMap();globalSearch=false;db.tab=0;render(true)}
+
+window.addEventListener('resize',()=>{map.invalidateSize();spread()})
+</script></html>

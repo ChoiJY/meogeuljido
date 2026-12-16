@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "@mapbox/vector-tile": "^3.0.0",
+    "esbuild": "^0.28.2",
+    "lucide": "^1.91.0",
+    "pbf": "^5.2.1"
+  },
+  "name": "eodigalkka",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node build.cjs && node verify.cjs",
+    "start": "python3 -m http.server 8176 --bind 127.0.0.1 --directory public"
+  }
+}

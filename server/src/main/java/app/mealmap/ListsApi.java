@@ -1,0 +1,60 @@
+package app.mealmap;
+
+import com.fasterxml.jackson.databind.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import java.util.List;
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/api")
+public class ListsApi {
+    private final JdbcClient jdbc;
+    private final ObjectMapper json;
+    ListsApi(JdbcClient jdbc, ObjectMapper json) { this.jdbc = jdbc; this.json = json; }
+
+    record Place(@NotBlank @Size(max=100) String n, @Size(max=500) String l,
+                 @Size(max=500) String t, @Size(max=100) String city,
+                 @NotNull @DecimalMin("-90") @DecimalMax("90") Double x,
+                 @NotNull @DecimalMin("-180") @DecimalMax("180") Double y) {}
+    record Folder(@NotBlank @Size(max=100) String title, @NotNull @Size(max=2000) List<@NotNull @Valid Place> items) {}
+    record Change(@NotNull @Positive Long member, @NotNull @PositiveOrZero Long revision, @NotEmpty @Size(max=100) List<@NotNull @Valid Folder> lists) {}
+
+    @GetMapping("/session")
+    Map<String,Object> session(@AuthenticationPrincipal OAuth2User user, CsrfToken csrf) {
+        return Map.of("authenticated", user != null, "csrf", csrf.getToken());
+    }
+
+    @GetMapping("/lists")
+    @Transactional
+    Map<String,Object> read(@AuthenticationPrincipal OAuth2User user) {
+        jdbc.sql("INSERT INTO members(kakao_id) VALUES (?) ON CONFLICT DO NOTHING").param(user.getName()).update();
+        long id = jdbc.sql("SELECT id FROM members WHERE kakao_id=?").param(user.getName()).query(Long.class).single();
+        jdbc.sql("INSERT INTO saved_collections(member_id) VALUES (?) ON CONFLICT DO NOTHING").param(id).update();
+        return jdbc.sql("SELECT revision, lists::text FROM saved_collections WHERE member_id=?").param(id)
+            .query((row,index) -> {
+                try {return Map.<String,Object>of("member", id, "revision", row.getLong(1), "lists",json.readTree(row.getString(2)));}
+                catch (java.io.IOException ex) {throw new IllegalStateException(ex);}
+            }).single();
+    }
+
+    @PutMapping("/lists")
+    Map<String,Long> save(@AuthenticationPrincipal OAuth2User user, @Valid @RequestBody Change change) throws java.io.IOException {
+        String payload = json.writeValueAsString(change.lists());
+        if (payload.length()>2_000_000) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE);
+        int affected = jdbc.sql("""
+            UPDATE saved_collections SET lists=CAST(? AS jsonb), revision=revision+1
+            WHERE member_id=(SELECT id FROM members WHERE kakao_id=?) AND member_id=? AND revision=?
+            """).params(payload,user.getName(),change.member(),change.revision()).update();
+        if (affected == 0) throw new ResponseStatusException(HttpStatus.CONFLICT);
+        return Map.of("revision",change.revision()+1);
+    }
+}

@@ -1,0 +1,26 @@
+name: Build beta ARM64 image
+on:
+  push:
+    branches: [beta]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  image:
+    if: github.ref == 'refs/heads/beta'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build beta image
+        run: docker build --platform linux/arm64 --tag "meogeuljido-beta:${GITHUB_SHA}" .
+      - name: Verify architecture and export image
+        run: |
+          test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "meogeuljido-beta:${GITHUB_SHA}")" = linux/arm64
+          docker save "meogeuljido-beta:${GITHUB_SHA}" | gzip -1 > meogeuljido-beta-arm64.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meogeuljido-beta-arm64
+          path: meogeuljido-beta-arm64.tar.gz
+          if-no-files-found: error
+          retention-days: 7

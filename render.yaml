@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: meogeuljido-beta
+    runtime: docker
+    branch: beta
+    plan: free
+    region: singapore
+    healthCheckPath: /
+    envVars:
+      - key: COOKIE_SECURE
+        value: 'true'
+      - key: KAKAO_REST_API_KEY
+        sync: false
+      - key: KAKAO_CLIENT_SECRET
+        sync: false
+      - key: KAKAO_REDIRECT_URI
+        sync: false
+      - key: DATABASE_HOST
+        fromDatabase:
+          name: meogeuljido-beta-db
+          property: host
+      - key: DATABASE_USER
+        fromDatabase:
+          name: meogeuljido-beta-db
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: meogeuljido-beta-db
+          property: password
+databases:
+  - name: meogeuljido-beta-db
+    databaseName: meogeuljido
+    plan: free
+    region: singapore
+    postgresMajorVersion: '17'
+    ipAllowList: []

@@ -78,12 +78,20 @@ $('#discover').onclick=async()=>{
  }catch{if(results.isConnected)results.previousElementSibling.textContent='공개 지도를 불러올 수 없어요.'}
 }
 
-function promptMapLogin(id){
+const mapLikeIntentKey='mealmap.pendingMapLike'
+function readPendingMapLike(){
+ try{
+  const intent=JSON.parse(sessionStorage.getItem(mapLikeIntentKey))
+  return validPublicMapId(intent?.id)&&typeof intent.liked==='boolean'&&intent.expiresAt>Date.now()?intent:null
+ }catch{return null}
+}
+
+function promptMapLogin(id,liked){
  modal('좋아요를 남기려면 로그인해 주세요','<p>로그인하면 지금 보던 지도로 돌아와요.</p>'
   +'<button class="kakao-login" id="login-kakao" aria-label="카카오 로그인"></button>')
  $('#login-kakao').append(kakaoLoginImage.cloneNode())
  $('#login-kakao').onclick=()=>{
-  sessionStorage.setItem('mealmap.loginMap',id)
+  sessionStorage.setItem(mapLikeIntentKey,JSON.stringify({id,liked,expiresAt:Date.now()+10*60*1000}))
   location.assign('/oauth2/authorization/kakao')
  }
 }
@@ -91,15 +99,19 @@ function promptMapLogin(id){
 $('#map-like').onclick=async()=>{
  if(!publicMap)return
  const {id,liked}=publicMap
- if(!serverAccount)return promptMapLogin(id)
+ if(!serverAccount)return promptMapLogin(id,true)
+ await savePublicMapLike(id,!liked)
+}
+
+async function savePublicMapLike(id,liked){
  const button=$('#map-like')
  button.disabled=true
  try{
-  const response=await serverAccount.request(publicMapEndpoint(id)+'/like',{method:'PUT',body:JSON.stringify({liked:!liked})})
+  const response=await serverAccount.request(publicMapEndpoint(id)+'/like',{method:'PUT',body:JSON.stringify({liked})})
   const result=await response.json()
   if(publicMap?.id===id){publicMap=result;publicMapActions()}
  }catch(error){
-  if(error.status===401)promptMapLogin(id)
+  if(error.status===401)promptMapLogin(id,liked)
   else notice('좋아요를 저장하지 못했어요.')
  }finally{button.disabled=false}
 }

@@ -1,0 +1,102 @@
+// The static demo runs without an API. The server serves the same app and API on one origin.
+let serverAccount = null
+async function connectServerAccount() {
+  if (base.shared || !/^https?:$/.test(location.protocol)) return
+  const response = await fetch('/api/session', {headers:{Accept:'application/json'},cache:'no-store'})
+  if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return
+  const session = await response.json()
+  if (typeof session.authenticated !== 'boolean') return
+  const button = $('#account')
+  button.hidden = false
+  if (!session.authenticated) {
+    button.onclick = () => location.assign('/oauth2/authorization/kakao')
+    if (new URLSearchParams(location.search).get('login') === 'failed') accountStatus('카카오 로그인을 완료하지 못했어요.')
+    return
+  }
+  const request = async (url, options={}) => {
+    const result = await fetch(url,{cache:'no-store',...options,headers:{'X-CSRF-TOKEN':session.csrf,'Content-Type':'application/json'}})
+    if (!result.ok) throw Object.assign(new Error('목록 요청 실패'),{status:result.status})
+    return result
+  }
+  const load = async () => (await request('/api/lists')).json()
+  const remote = await load()
+  const draftKey = 'mealmap.account.'+remote.member+'.draft'
+  let revision = remote.revision
+  let confirmed = JSON.stringify(remote.lists)
+  let busy = false
+  function display(lists) {
+    db={lists,tab:1}
+    globalSearch=true
+    sel=null
+    render(true)
+  }
+  function restore(cloud,draft) {
+    if (!draft || JSON.stringify(cloud.lists)===JSON.stringify(draft.lists)) return cloud.lists
+    if (draft.revision===cloud.revision) return draft.lists
+    const localCopies=draft.lists.filter(f=>!cloud.lists.some(g=>JSON.stringify(f)===JSON.stringify(g)))
+    accountStatus('다른 기기의 변경을 받았어요. 이 기기에서 바꾼 목록은 사본으로 보관했어요.')
+    return cloud.lists.concat(localCopies.map(f=>({...f,title:f.title.slice(0,90)+' (기기 사본)'})))
+  }
+  async function save() {
+    if (busy) return
+    busy=true
+    try {
+      while (JSON.stringify(db.lists)!==confirmed) {
+        const lists=structuredClone(db.lists)
+        localStorage.setItem(draftKey,JSON.stringify({revision,lists}))
+        try {
+          const result=await request('/api/lists',{method:'PUT',body:JSON.stringify({member:remote.member,revision,lists})})
+          revision=(await result.json()).revision
+          confirmed=JSON.stringify(lists)
+        } catch(error) {
+          if(error.status!==409)throw error
+          const cloud=await load()
+          if(cloud.member!==remote.member){location.reload();return}
+          const merged=restore(cloud,{revision,lists:db.lists})
+          revision=cloud.revision
+          confirmed=JSON.stringify(cloud.lists)
+          display(merged)
+        }
+      }
+      localStorage.removeItem(draftKey)
+    } catch(error) {
+      accountStatus(error.status===401?'세션이 만료됐어요. 다시 로그인해 주세요.':'서버에 저장하지 못했어요. 기기 사본을 보관했어요.')
+    } finally {busy=false}
+  }
+  const draft=JSON.parse(localStorage.getItem(draftKey)||'null')
+  const guest=db.lists
+  const importGuest=!draft&&revision===0&&guest.some(f=>f.items.length)&&confirm('이 기기에 저장한 맛집을 내 계정에 가져올까요?')
+  serverAccount={persist(){
+    if(JSON.stringify(db.lists)!==confirmed)localStorage.setItem(draftKey,JSON.stringify({revision,lists:db.lists}))
+    void save()
+  }}
+  display(importGuest?guest:restore(remote,draft))
+  await save()
+  button.textContent='로그아웃'
+  button.onclick=async()=>{
+    try {await request('/api/logout',{method:'POST'}); location.replace('/')}
+    catch {accountStatus('로그아웃에 실패했어요. 연결을 확인해 주세요.')}
+  }
+  async function refresh(){
+    if(busy)return
+    if(JSON.stringify(db.lists)!==confirmed){await save();return}
+    try {
+      const cloud=await load()
+      if(cloud.member!==remote.member){location.reload();return}
+      if(!busy&&JSON.stringify(db.lists)===confirmed&&cloud.revision>revision){
+        revision=cloud.revision
+        confirmed=JSON.stringify(cloud.lists)
+        display(cloud.lists)
+      }
+    } catch {accountStatus('목록을 새로 불러올 수 없어요.')}
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh()})
+  window.addEventListener('online',refresh)
+}
+function accountStatus(message){
+  notice(message)
+  const status=$('#msg')
+  status.textContent=message
+  status.hidden=false
+}
+connectServerAccount().catch(()=>accountStatus('계정 서버에 연결할 수 없어요.'))

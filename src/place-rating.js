@@ -15,7 +15,18 @@ function mountPlaceRating(place) {
       const result = await response.json()
       if (!section.isConnected) return
       const summary = document.createElement('h3')
-      summary.textContent = result.count ? '★ '+Number(result.average).toFixed(1)+' · 평가 '+result.count+'개' : '아직 평가가 없어요'
+      summary.textContent = serverAccount ? '내 별점' : '아직 평가가 없어요'
+      if (result.count) {
+        const title = dlg.querySelector('h2')
+        let badge = title.querySelector('.place-rating-label')
+        if (!badge) {
+          badge = document.createElement('small')
+          badge.className = 'place-rating-label'
+          title.append(badge)
+        }
+        badge.textContent = '★ '+Number(result.average).toFixed(1)+' ('+result.count+')'
+        badge.setAttribute('aria-label','평균 '+result.average+'점, 평가 '+result.count+'개')
+      }
       const controls = document.createElement('div')
       controls.className = 'rating-stars'
       controls.setAttribute('role','group')
@@ -34,7 +45,7 @@ function mountPlaceRating(place) {
         controls.append(button)
       }
       section.replaceChildren(summary,controls)
-      section.hidden = false
+      section.hidden = !serverAccount && Boolean(result.count)
     } catch {if (score !== undefined) notice('별점을 저장하지 못했어요. 다시 시도해 주세요.')}
   }
   void update()

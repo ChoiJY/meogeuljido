@@ -26,6 +26,7 @@ function mergeListAdditions(previous, local, remote) {
 }
 
 // The static demo runs without an API. The server serves the same app and API on one origin.
+const kakaoLoginImage = $('#account img')
 let serverAccount = null
 async function connectServerAccount() {
   if (base.shared || !/^https?:$/.test(location.protocol)) return
@@ -33,10 +34,18 @@ async function connectServerAccount() {
   if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return
   const session = await response.json()
   if (typeof session.authenticated !== 'boolean') return
+  const publicMapId = currentPublicMapId()
+  const pending = sessionStorage.getItem('mealmap.loginMap')
+  if (session.authenticated && !publicMapId && validPublicMapId(pending) && !new URLSearchParams(location.search).has('login')) {
+    sessionStorage.removeItem('mealmap.loginMap')
+    location.replace(publicMapUrl(pending))
+    return
+  }
+  $('#discover').hidden = false
+  if (publicMapId) void openPublicMap(publicMapId)
   const button = $('#account')
   button.hidden = false
   if (!session.authenticated) {
-    $('#browse-label').textContent='이 기기에 저장한 곳'
     button.onclick = () => location.assign('/oauth2/authorization/kakao')
     if (new URLSearchParams(location.search).get('login') === 'failed') accountStatus('카카오 로그인을 완료하지 못했어요.')
     return
@@ -106,18 +115,34 @@ async function connectServerAccount() {
   const draft=JSON.parse(localStorage.getItem(draftKey)||'null')
   const guest=db.lists
   const importGuest=!draft&&revision===0&&guest.some(f=>f.items.length)&&confirm('이 기기에 저장한 맛집을 내 계정에 가져올까요?')
-  serverAccount={request,persist(){
+  serverAccount={request,async syncedRevision(){
+    await save()
+    if(busy||JSON.stringify(db.lists)!==confirmed)throw new Error('목록 저장 중')
+    return revision
+  },persist(){
     if(JSON.stringify(db.lists)!==confirmed)localStorage.setItem(draftKey,JSON.stringify({revision,previous:JSON.parse(confirmed),lists:db.lists}))
     void save()
   }}
-  display(importGuest?guest:restore(remote,draft))
+  if (publicMapId) db={lists:restore(remote,draft),tab:1}
+  else display(importGuest?guest:restore(remote,draft))
   await save()
+  if (publicMap) void refreshPublicMap(publicMap.id)
   button.classList.remove('kakao-login')
   button.removeAttribute('aria-label')
-  button.textContent='로그아웃'
+  button.textContent='내 계정'
   button.onclick=async()=>{
-    try {await request('/api/logout',{method:'POST'}); location.replace('/')}
-    catch {accountStatus('로그아웃에 실패했어요. 연결을 확인해 주세요.')}
+    let login=''
+    try{
+      const response=await fetch('/api/session',{cache:'no-store'})
+      login=(await response.json()).lastLogin
+    }catch{}
+    const timestamp=login?new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(login.at)):''
+    modal('내 계정',(login?'<p>마지막 로그인 · '+esc(login.device)+' · '+esc(timestamp)+'</p>':'')
+      +'<button class="wide" id="logout">로그아웃</button>')
+    $('#logout').onclick=async()=>{
+      try {await request('/api/logout',{method:'POST'}); location.replace('/')}
+      catch {dlg.close();accountStatus('로그아웃에 실패했어요. 연결을 확인해 주세요.')}
+    }
   }
   async function refresh(){
     if(busy)return

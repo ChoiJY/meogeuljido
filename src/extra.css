@@ -39,3 +39,13 @@ body{--a:#ff6724;--gray:#f4f5f7;color:#202329}
 .menu-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; }
 .menu-like { margin-left: auto; min-width: 44px; color: #a8452e; }
 .menu-pick { border-radius: 10px; padding: 2px 7px; color: #8b370f; background: #fff0dc; font-size: 12px; }
+
+.place-rating-label{display:inline-block;margin-left:8px;color:#98500a;font-size:13px;font-weight:650;white-space:nowrap}
+dialog #save{margin-left:auto}
+dialog #save+#close{margin-left:4px}
+#map-like{min-width:42px;color:#b94227;white-space:nowrap}
+#public-link{width:100%;padding:10px;background:#f4f5f3;border-radius:8px}
+@media(max-width:740px){
+  .top #add{width:auto;gap:3px;padding:0 7px;white-space:nowrap}
+  .top #add span{display:inline;font-size:12px}
+}

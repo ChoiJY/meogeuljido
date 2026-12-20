@@ -19,7 +19,12 @@ import org.springframework.web.server.ResponseStatusException;
 public class ListsApi {
     private final JdbcClient jdbc;
     private final ObjectMapper json;
-    ListsApi(JdbcClient jdbc, ObjectMapper json) { this.jdbc = jdbc; this.json = json; }
+    private final LoginActivity loginActivity;
+    ListsApi(JdbcClient jdbc, ObjectMapper json, LoginActivity loginActivity) {
+        this.jdbc = jdbc;
+        this.json = json;
+        this.loginActivity = loginActivity;
+    }
 
     record Place(@NotBlank @Size(max=100) String n, @Size(max=500) String l,
                  @Size(max=500) String t, @Size(max=100) String city,
@@ -30,7 +35,9 @@ public class ListsApi {
 
     @GetMapping("/session")
     Map<String,Object> session(@AuthenticationPrincipal OAuth2User user, CsrfToken csrf) {
-        return Map.of("authenticated", user != null, "csrf", csrf.getToken());
+        var latest = user == null ? null : loginActivity.latest(user.getName());
+        if (latest == null) return Map.of("authenticated", user != null, "csrf", csrf.getToken());
+        return Map.of("authenticated", true, "csrf", csrf.getToken(), "lastLogin", latest);
     }
 
     @GetMapping("/lists")

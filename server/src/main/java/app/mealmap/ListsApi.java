@@ -24,7 +24,7 @@ public class ListsApi {
     record Place(@NotBlank @Size(max=100) String n, @Size(max=500) String l,
                  @Size(max=500) String t, @Size(max=100) String city,
                  @NotNull @DecimalMin("-90") @DecimalMax("90") Double x,
-                 @NotNull @DecimalMin("-180") @DecimalMax("180") Double y) {}
+                 @NotNull @DecimalMin("-180") @DecimalMax("180") Double y, @Positive Long placeId) {}
     record Folder(@NotBlank @Size(max=100) String title, @NotNull @Size(max=2000) List<@NotNull @Valid Place> items) {}
     record Change(@NotNull @Positive Long member, @NotNull @PositiveOrZero Long revision, @NotEmpty @Size(max=100) List<@NotNull @Valid Folder> lists) {}
 
@@ -47,14 +47,24 @@ public class ListsApi {
     }
 
     @PutMapping("/lists")
-    Map<String,Long> save(@AuthenticationPrincipal OAuth2User user, @Valid @RequestBody Change change) throws java.io.IOException {
+    @Transactional
+    Map<String,Object> save(@AuthenticationPrincipal OAuth2User user, @Valid @RequestBody Change change) throws java.io.IOException {
         String payload = json.writeValueAsString(change.lists());
         if (payload.length()>2_000_000) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE);
-        int affected = jdbc.sql("""
-            UPDATE saved_collections SET lists=CAST(? AS jsonb), revision=revision+1
+        jdbc.sql("""
+            INSERT INTO places (name, latitude, longitude)
+            SELECT name, latitude, longitude FROM saved_place_candidates(CAST(? AS jsonb))
+            ORDER BY lower(btrim(regexp_replace(name, '[[:space:]]+', ' ', 'g'))), latitude, longitude, name
+            ON CONFLICT (identity_name, latitude, longitude) DO NOTHING
+            """).param(payload).update();
+        return jdbc.sql("""
+            UPDATE saved_collections SET lists=link_saved_places(CAST(? AS jsonb)), revision=revision+1
             WHERE member_id=(SELECT id FROM members WHERE kakao_id=?) AND member_id=? AND revision=?
-            """).params(payload,user.getName(),change.member(),change.revision()).update();
-        if (affected == 0) throw new ResponseStatusException(HttpStatus.CONFLICT);
-        return Map.of("revision",change.revision()+1);
+            RETURNING revision, lists::text
+            """).params(payload,user.getName(),change.member(),change.revision())
+            .query((row,index) -> {
+                try {return Map.<String,Object>of("revision", row.getLong(1), "lists", json.readTree(row.getString(2)));}
+                catch (java.io.IOException ex) {throw new IllegalStateException(ex);}
+            }).optional().orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT));
     }
 }

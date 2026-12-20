@@ -46,7 +46,14 @@ async function connectServerAccount() {
         localStorage.setItem(draftKey,JSON.stringify({revision,lists}))
         try {
           const result=await request('/api/lists',{method:'PUT',body:JSON.stringify({member:remote.member,revision,lists})})
-          revision=(await result.json()).revision
+          const saved=await result.json()
+          revision=saved.revision
+          const unchanged=JSON.stringify(db.lists)===JSON.stringify(lists)
+          if (saved.lists) saved.lists.forEach((folder,i)=>folder.items.forEach((place,j)=>{
+            if (!place.placeId) return
+            lists[i].items[j].placeId=place.placeId
+            if (unchanged) db.lists[i].items[j].placeId=place.placeId
+          }))
           confirmed=JSON.stringify(lists)
         } catch(error) {
           if(error.status!==409)throw error

@@ -73,7 +73,7 @@ async function connectServerAccount() {
   const draft=JSON.parse(localStorage.getItem(draftKey)||'null')
   const guest=db.lists
   const importGuest=!draft&&revision===0&&guest.some(f=>f.items.length)&&confirm('이 기기에 저장한 맛집을 내 계정에 가져올까요?')
-  serverAccount={persist(){
+  serverAccount={request,persist(){
     if(JSON.stringify(db.lists)!==confirmed)localStorage.setItem(draftKey,JSON.stringify({revision,lists:db.lists}))
     void save()
   }}

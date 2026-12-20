@@ -35,19 +35,20 @@ async function connectServerAccount() {
   const session = await response.json()
   if (typeof session.authenticated !== 'boolean') return
   const publicMapId = currentPublicMapId()
-  const pending = sessionStorage.getItem('mealmap.loginMap')
-  if (session.authenticated && !publicMapId && validPublicMapId(pending) && !new URLSearchParams(location.search).has('login')) {
-    sessionStorage.removeItem('mealmap.loginMap')
-    location.replace(publicMapUrl(pending))
+  const loginFailed = new URLSearchParams(location.search).get('login') === 'failed'
+  const pending = readPendingMapLike()
+  if (loginFailed) sessionStorage.removeItem(mapLikeIntentKey)
+  if (session.authenticated && !publicMapId && pending && !loginFailed) {
+    location.replace(publicMapUrl(pending.id))
     return
   }
   $('#discover').hidden = false
-  if (publicMapId) void openPublicMap(publicMapId)
+  const openingMap = publicMapId ? openPublicMap(publicMapId) : Promise.resolve()
   const button = $('#account')
   button.hidden = false
   if (!session.authenticated) {
     button.onclick = () => location.assign('/oauth2/authorization/kakao')
-    if (new URLSearchParams(location.search).get('login') === 'failed') accountStatus('카카오 로그인을 완료하지 못했어요.')
+    if (loginFailed) accountStatus('카카오 로그인을 완료하지 못했어요.')
     return
   }
   const request = async (url, options={}) => {
@@ -126,7 +127,11 @@ async function connectServerAccount() {
   if (publicMapId) db={lists:restore(remote,draft),tab:1}
   else display(importGuest?guest:restore(remote,draft))
   await save()
-  if (publicMap) void refreshPublicMap(publicMap.id)
+  await openingMap
+  if (pending?.id === publicMapId && !loginFailed) {
+    sessionStorage.removeItem(mapLikeIntentKey)
+    if (publicMap?.id === publicMapId) await savePublicMapLike(publicMapId, pending.liked)
+  } else if (publicMap) void refreshPublicMap(publicMap.id)
   button.classList.remove('kakao-login')
   button.removeAttribute('aria-label')
   button.textContent='내 계정'

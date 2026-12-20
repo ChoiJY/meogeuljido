@@ -23,3 +23,9 @@ body{--a:#ff6724;--gray:#f4f5f7;color:#202329}
 .below .place{transform:translate(-50%,4px)}.below .place:after{top:-4px;bottom:auto}.route{color:#d84e0d;background:#fff2e9;padding:8px 12px;border-radius:20px;font-size:13px;font-weight:600;flex:none}.row{overflow:hidden}.leaflet-marker-icon:focus-visible{outline:2px solid #e86630}
 .word.landmark{display:flex;align-items:center;gap:3px;color:#556171;font-weight:600;opacity:1;font-size:12px}
 .landmark svg{width:13px;height:13px;stroke-width:2;color:#788698}
+
+.place-facts { margin: 14px 0; }
+.place-facts h3 { font-size: 15px; margin: 0 0 6px; }
+.rating-stars { display: flex; gap: 4px; }
+.rating-stars button { min-width: 44px; color: #a45300; font-size: 24px; }
+.rating-stars button[aria-pressed="true"] { background: #fff0d8; }

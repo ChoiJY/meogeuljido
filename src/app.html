@@ -129,6 +129,7 @@ function detail(place) {
   +'<button class="wide" id="save">저장 목록 관리</button>'
   +(db.tab&&!globalSearch?'<button class="wide" id="edit">이름과 메모 수정</button>':''))
  mountPlaceRating(place)
+ mountPlaceMenu(place)
  $('#save').onclick=()=>saveTo(place)
  if($('#edit'))$('#edit').onclick=()=>editor(place,true)
 }
@@ -250,5 +251,6 @@ if(location.hash==="#preview"||base.shared){openMap();globalSearch=false;db.tab=
 
 @@serverAccount
 @@placeRating
+@@placeMenu
 window.addEventListener('resize',()=>{map.invalidateSize();spread()})
 </script></html>

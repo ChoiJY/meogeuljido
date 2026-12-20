@@ -16,6 +16,7 @@ public class MealMap {
     SecurityFilterChain security(HttpSecurity http) throws Exception {
         return http.authorizeHttpRequests(r -> r
                 .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/places/*/rating").authenticated()
+                .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/places/*/menu/*/like").authenticated()
                 .requestMatchers("/api/lists").authenticated()
                 .anyRequest().permitAll())
             .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))

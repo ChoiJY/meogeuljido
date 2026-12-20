@@ -36,6 +36,7 @@ async function connectServerAccount() {
   const button = $('#account')
   button.hidden = false
   if (!session.authenticated) {
+    $('#browse-label').textContent='이 기기에 저장한 곳'
     button.onclick = () => location.assign('/oauth2/authorization/kakao')
     if (new URLSearchParams(location.search).get('login') === 'failed') accountStatus('카카오 로그인을 완료하지 못했어요.')
     return
@@ -104,6 +105,8 @@ async function connectServerAccount() {
   }}
   display(importGuest?guest:restore(remote,draft))
   await save()
+  button.classList.remove('kakao-login')
+  button.removeAttribute('aria-label')
   button.textContent='로그아웃'
   button.onclick=async()=>{
     try {await request('/api/logout',{method:'POST'}); location.replace('/')}

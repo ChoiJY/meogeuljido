@@ -1,3 +1,30 @@
+// Three-way merge only when both devices kept the original folders and places intact.
+function mergeListAdditions(previous, local, remote) {
+  if (!Array.isArray(previous) || local.length !== previous.length || remote.length !== previous.length) return null
+  const titles = previous.map(folder => folder.title)
+  if (new Set(titles).size !== titles.length) return null
+  const identity = place => JSON.stringify([place.n, place.x, place.y])
+  const metadata = place => JSON.stringify([place.l ?? null, place.t ?? null, place.city ?? null])
+  const index = items => new Map(items.map(place => [identity(place), place]))
+  const preserves = (original, changed) =>
+    [...original].every(([id, place]) => changed.has(id) && metadata(changed.get(id)) === metadata(place))
+
+  const merged = []
+  for (const [i, folder] of previous.entries()) {
+    const left = local[i], right = remote[i]
+    if (folder.title !== left.title || folder.title !== right.title) return null
+    const original = index(folder.items), addedLocally = index(left.items), onServer = index(right.items)
+    if (original.size !== folder.items.length || addedLocally.size !== left.items.length || onServer.size !== right.items.length) return null
+    if (!preserves(original, addedLocally) || !preserves(original, onServer)) return null
+    for (const [id, place] of addedLocally) {
+      if (onServer.has(id) && metadata(onServer.get(id)) !== metadata(place)) return null
+      if (!onServer.has(id)) onServer.set(id, place)
+    }
+    merged.push({...right, items:[...onServer.values()]})
+  }
+  return merged
+}
+
 // The static demo runs without an API. The server serves the same app and API on one origin.
 let serverAccount = null
 async function connectServerAccount() {
@@ -33,6 +60,11 @@ async function connectServerAccount() {
   function restore(cloud,draft) {
     if (!draft || JSON.stringify(cloud.lists)===JSON.stringify(draft.lists)) return cloud.lists
     if (draft.revision===cloud.revision) return draft.lists
+    const merged = mergeListAdditions(draft.previous, draft.lists, cloud.lists)
+    if (merged) {
+      accountStatus('두 기기에서 추가한 맛집을 같은 목록에 합쳤어요.')
+      return merged
+    }
     const localCopies=draft.lists.filter(f=>!cloud.lists.some(g=>JSON.stringify(f)===JSON.stringify(g)))
     accountStatus('다른 기기의 변경을 받았어요. 이 기기에서 바꾼 목록은 사본으로 보관했어요.')
     return cloud.lists.concat(localCopies.map(f=>({...f,title:f.title.slice(0,90)+' (기기 사본)'})))
@@ -43,7 +75,7 @@ async function connectServerAccount() {
     try {
       while (JSON.stringify(db.lists)!==confirmed) {
         const lists=structuredClone(db.lists)
-        localStorage.setItem(draftKey,JSON.stringify({revision,lists}))
+        localStorage.setItem(draftKey,JSON.stringify({revision,previous:JSON.parse(confirmed),lists}))
         try {
           const result=await request('/api/lists',{method:'PUT',body:JSON.stringify({member:remote.member,revision,lists})})
           revision=(await result.json()).revision
@@ -52,7 +84,7 @@ async function connectServerAccount() {
           if(error.status!==409)throw error
           const cloud=await load()
           if(cloud.member!==remote.member){location.reload();return}
-          const merged=restore(cloud,{revision,lists:db.lists})
+          const merged=restore(cloud,{revision,previous:JSON.parse(confirmed),lists:db.lists})
           revision=cloud.revision
           confirmed=JSON.stringify(cloud.lists)
           display(merged)
@@ -67,7 +99,7 @@ async function connectServerAccount() {
   const guest=db.lists
   const importGuest=!draft&&revision===0&&guest.some(f=>f.items.length)&&confirm('이 기기에 저장한 맛집을 내 계정에 가져올까요?')
   serverAccount={persist(){
-    if(JSON.stringify(db.lists)!==confirmed)localStorage.setItem(draftKey,JSON.stringify({revision,lists:db.lists}))
+    if(JSON.stringify(db.lists)!==confirmed)localStorage.setItem(draftKey,JSON.stringify({revision,previous:JSON.parse(confirmed),lists:db.lists}))
     void save()
   }}
   display(importGuest?guest:restore(remote,draft))

@@ -1,3 +1,32 @@
+async function mountPlaceExtras(place) {
+  const introduction = dlg.querySelector('p')
+  if (base.shared || !/^https?:$/.test(location.protocol)) return
+  const query = new URLSearchParams({name:place.n,lat:place.x,lon:place.y})
+  let details
+  try {
+    const response = await fetch('/api/places/resolve?'+query,{cache:'no-store'})
+    if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return
+    details = await response.json()
+  } catch {return}
+  if (!dlg.open || !introduction.isConnected) return
+  const identified = {...place,placeId:details.placeId}
+  mountPlaceMenu(identified)
+  mountPlaceRating(identified)
+  if (details.summary && /^https:\/\//.test(details.sourceUrl)) {
+    const description = document.createElement('section')
+    description.className = 'place-facts'
+    const text = document.createElement('p')
+    text.textContent = details.summary
+    const source = document.createElement('a')
+    source.href = details.sourceUrl
+    source.textContent = details.sourceLabel
+    source.target = '_blank'
+    source.rel = 'noopener'
+    description.append(text,source)
+    introduction.after(description)
+  }
+}
+
 function mountPlaceMenu(place) {
   const placeId = place.placeId || db.lists.flatMap(folder=>folder.items).find(item=>same(item,place))?.placeId
   if (!placeId || base.shared || !/^https?:$/.test(location.protocol)) return

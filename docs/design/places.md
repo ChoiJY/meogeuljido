@@ -11,3 +11,7 @@ Flyway V2가 `places`를 생성한다. 컬럼은 `id`(bigint identity PK), `name
 ## 확장 제안
 
 `place_external_ids`에 `(provider, external_id)` 복합 PK와 `place_id` FK를 두면 제공자의 장소 ID로 확인된 가게를 연결할 수 있다. 추가 검증 전에는 이름만으로 추정한 후보를 자동 병합하지 않는다.
+
+## 출처가 있는 가게 설명
+
+Flyway V5의 `place_descriptions`는 가게마다 요약 한 건과 출처명, 출처 URL, 확인 시점을 저장한다. 첫 초안은 명동교자의 설명을 서울관광재단에서 확인해 짧게 요약했다. 앞으로도 영상이나 기관 자료의 링크를 함께 표시하고, 근거를 확인한 가게에만 설명을 제공한다.

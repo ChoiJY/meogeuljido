@@ -1,14 +1,14 @@
 # 먹을지도 데이터 설계
 
-PostgreSQL은 회원, 저장 목록, 가게 **세 테이블**을 사용한다. 별점과 메뉴는 확장 설계다.
+PostgreSQL은 회원, 저장 목록, 가게에 이어 별점, 메뉴, 메뉴 좋아요, 출처가 있는 가게 설명을 저장한다.
 
 | 도메인 | 현재 | 확장 |
 | --- | --- | --- |
 | [회원과 인증](members.md) | `members` | 기존 카카오 사용자 식별 유지 |
 | [저장 목록과 동기화](collections.md) | `saved_collections`의 JSONB와 revision | 장소 ID를 목록 항목에 추가 |
 | [가게](places.md) | `places`, 기존 목록의 `placeId` | `place_external_ids` |
-| [별점](ratings.md) | 미구현 | `place_ratings` |
-| [메뉴](menus.md) | 미구현 | `place_menu_items` |
+| [별점](ratings.md) | `place_ratings` | |
+| [메뉴](menus.md) | `place_menu_items`, `place_menu_likes` | |
 
 구현 기준은 [베타의 실제 SQL](https://github.com/ChoiJY/meogeuljido/blob/beta/server/src/main/resources/db/migration/V1__members_and_lists.sql)이다.
 
@@ -21,7 +21,7 @@ erDiagram
     PLACES ||--o{ PLACE_EXTERNAL_IDS : identified_by
 ```
 
-위 그림에서 `MEMBERS`, `SAVED_COLLECTIONS`, `PLACES`가 구현되어 있다. `saved_collections.lists[].items[].placeId`는 장소를 가리키는 선택적 참조이며 JSON 내부 값이라 PostgreSQL 외래 키가 적용되지 않는다.
+위 그림의 `PLACE_EXTERNAL_IDS`는 제안 상태다. `saved_collections.lists[].items[].placeId`는 장소를 가리키는 선택적 참조이며 JSON 내부 값이라 PostgreSQL 외래 키가 적용되지 않는다.
 
 ## 구현 순서
 

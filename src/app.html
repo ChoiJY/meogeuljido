@@ -128,8 +128,7 @@ function detail(place) {
  modal(place.n,'<p>'+esc([place.l,place.t].filter(Boolean).join(' · '))+'</p>'+directionLinks(place)
   +'<button class="wide" id="save">저장 목록 관리</button>'
   +(db.tab&&!globalSearch?'<button class="wide" id="edit">이름과 메모 수정</button>':''))
- mountPlaceRating(place)
- mountPlaceMenu(place)
+ void mountPlaceExtras(place)
  $('#save').onclick=()=>saveTo(place)
  if($('#edit'))$('#edit').onclick=()=>editor(place,true)
 }

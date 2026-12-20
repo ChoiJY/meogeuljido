@@ -1,6 +1,6 @@
 # 간편 별점
 
-**상태** 미구현. 작업 브랜치는 `feature/place-ratings`를 사용한다.
+Flyway V3로 구현했다. `GET /api/places/{placeId}/rating`은 평균, 평가 수, 로그인한 회원의 점수를 반환한다. `PUT`은 로그인과 CSRF 검증 후 기존 점수를 추가하거나 수정한다.
 
 `place_ratings`의 PK는 `(place_id, member_id)`다. 가게와 회원에 각각 외래 키를 두고, `score`는 smallint NOT NULL 및 1~5 CHECK를 적용한다. `created_at`, `updated_at`은 timestamptz다.
 

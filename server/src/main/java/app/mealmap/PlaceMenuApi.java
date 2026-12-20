@@ -31,7 +31,7 @@ class PlaceMenuApi {
             )
             SELECT *, likes > 0 AND row_number() OVER (ORDER BY likes DESC, display_order, id) <= 3 AS top_pick
             FROM totals ORDER BY display_order,id
-            """).param(user == null ? null : user.getName(),java.sql.Types.VARCHAR).param(placeId)
+            """).param(1, user == null ? null : user.getName(),java.sql.Types.VARCHAR).param(2,placeId)
             .query((r,i) -> new MenuItem(r.getLong("id"),r.getString("name"),r.getObject("price_krw",Integer.class),
                 r.getString("source_url"),r.getLong("likes"),r.getBoolean("liked"),r.getBoolean("top_pick"))).list();
     }

@@ -30,7 +30,7 @@ class PlaceRatingsApi {
                 max(r.score) FILTER (WHERE r.member_id = (SELECT id FROM members WHERE kakao_id = ?))
             FROM places p LEFT JOIN place_ratings r ON r.place_id = p.id
             WHERE p.id = ? GROUP BY p.id
-            """).param(user == null ? null : user.getName(), java.sql.Types.VARCHAR).param(placeId)
+            """).param(1, user == null ? null : user.getName(), java.sql.Types.VARCHAR).param(2,placeId)
             .query((row, index) -> new RatingSummary(row.getBigDecimal(1), row.getLong(2), row.getObject(3,Integer.class)))
             .optional().orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }

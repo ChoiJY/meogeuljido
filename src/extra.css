@@ -45,7 +45,16 @@ dialog #save{margin-left:auto}
 dialog #save+#close{margin-left:4px}
 #map-like{min-width:42px;color:#b94227;white-space:nowrap}
 #public-link{width:100%;padding:10px;background:#f4f5f3;border-radius:8px}
-@media(max-width:740px){
-  .top #add{width:auto;gap:3px;padding:0 7px;white-space:nowrap}
-  .top #add span{display:inline;font-size:12px}
+.top #add{
+  width:36px;
+  min-height:36px;
+  padding:0;
+  border:1px solid #e0e4e8;
+  border-radius:6px;
+  background:#f7f8f9;
+  color:#292d34;
+  flex:none;
 }
+.top #add svg{width:18px;height:18px;display:block}
+.top #add:hover{background:#eef0f2}
+.top #add:focus-visible{outline:2px solid var(--a);outline-offset:2px}
